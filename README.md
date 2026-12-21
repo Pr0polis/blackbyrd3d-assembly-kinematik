@@ -1,7 +1,8 @@
 # Blackbyrd3D: Assembly und Kinematik (Plugins)
 
-Constraints zum Verbauen von Teilen und Kinematik (Skelett, Antriebe,
-SpaceMouse-Mitnahme, Min/Max-Grenzen) für Blackbyrd3D. Der Baggerarm ist nur
+Plugins für Blackbyrd3D: Constraints zum Verbauen von Teilen und Kinematik
+(Skelett, Antriebe, SpaceMouse-Mitnahme, Min/Max-Grenzen) sowie Werkzeuge
+zur Analyse und Kontrolle der STL-/Mesh-Flächenrückführung. Der Baggerarm ist nur
 ein Testbeispiel; alles ist für beliebige kinematische Baugruppen gedacht.
 
 Stand: Version 0.1.0 (15.12.2026). Die Rechenfunktionen sind mit Offline-Tests
@@ -24,6 +25,7 @@ ebenfalls unter der MIT-Lizenz.
 | `plugins/_asmcore.py` | Gemeinsame Hilfen mit Szenenbezug: Laden der Constraints, Ebenen, Halten und Bewegen, Auswahl, gemeinsamer Zustand |
 | `plugins/assembly.py` | Plugin **assembly**: Teile verbauen (Constraints setzen, lösen, Fits) |
 | `plugins/kinematik.py` | Plugin **kinematik**: Skelett, Antriebe, Mitnahme, Grenzen, Reset |
+| `plugins/meshreverse.py` | Plugin **meshreverse**: Mesh-Topologie prüfen und rekonstruierte BREP-Flächen analysieren |
 | `tests/test_math.py` | Offline-Tests des Rechenkerns |
 | `examples/` | Beispielmodell (Baggerarm) und Hinweise dazu |
 | `docs/` | Architektur, SpaceMouse-Hook, Weiterarbeit mit KI |
@@ -35,13 +37,28 @@ Bibliotheken, die beide Plugins importieren.
 
 1. Alte `assembly.py` (Einzeldatei) und eine eventuelle `asmprobe.py` aus
    `C:\Users\<Name>\.blackbyrd3d\plugins` entfernen.
-2. Alle vier Dateien aus `plugins/` in diesen Ordner kopieren (oder
+2. Alle Plugin-Dateien aus `plugins/` in diesen Ordner kopieren (oder
    `tools/install.ps1` ausführen).
 3. Blackbyrd3D komplett neu starten.
-4. Kontrolle: Im Log steht `Plugins: assembly, kinematik`.
+4. Kontrolle: Im Log sollten `assembly`, `kinematik` und `meshreverse`
+   erscheinen.
 
 Fehlt eine der beiden Bibliotheken, laden beide Plugins nicht, und Befehle wie
 `asmskel` sind unbekannt.
+
+## Mesh-Analyse und Flächenrückführung
+
+Das Plugin `meshreverse.py` ergänzt die nativen Blackbyrd-Befehle. Es
+überschreibt `meshtobrep` ausdrücklich nicht: Blackbyrd besitzt bereits eine
+native Rekonstruktion, die planare Dreiecksgruppen zusammenfasst und unter
+anderem Zylinder, Kegel, Kugeln und Torusflächen erkennen kann.
+
+- `meshreport`: Topologie eines Meshes prüfen (offene Randkanten,
+  nicht-mannigfaltige Kanten und degenerierte Dreiecke).
+- `meshtobrep`: native Mesh-zu-BREP-Konvertierung ausführen.
+- `meshfaces`: Flächentypen des Ergebnisses zählen und kontrollieren.
+
+Details und Grenzen stehen in `docs/MESH_REVERSE_ENGINEERING.md`.
 
 ## Schnellstart am Beispiel Bagger
 
