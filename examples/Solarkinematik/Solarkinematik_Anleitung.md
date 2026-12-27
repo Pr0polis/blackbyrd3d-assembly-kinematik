@@ -48,7 +48,7 @@ gespeicherte FEM-Studie und ein Ergebnis:
 Gespeicherte Einstellungen (Stand 27.12.2026):
 
 - Werkstoff: **Stahl S235** (E = 210000 MPa, fy = 235 MPa, Dichte 7850 kg/m³)
-- Spannweite: **920.00 mm** (Lochmitte zu Lochmitte; die äußersten Endlöcher
+- Spannweite: **920,00 mm** (Lochmitte zu Lochmitte; die äußersten Endlöcher
   werden als Stab-Endpunkte erkannt)
 - Querschnitt (Außenmaße): **100 × 20 mm**, effektive Fläche aus Volumen/L:
   **1956.52 mm²** (Verhältnis 0.978)
@@ -58,7 +58,7 @@ Gespeicherte Einstellungen (Stand 27.12.2026):
 
 Ergebnis (gespeichert):
 
-- max. Durchbiegung quer (Y): **18.952 mm**
+- max. Durchbiegung quer (Y): **18,95 mm**
 - max. |Moment| Mz: **920.000 N·m** (920000 N·mm)
 - max. Biegespannung: **141.065 MPa**
 - Ausnutzung gegen fy = 235 MPa: **0.600 → ok**

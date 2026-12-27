@@ -7,10 +7,11 @@ kinematische Baugruppen gedacht. Das FEM-Plugin (PyniteFEA, MIT) rechnet
 3D-Stab-/Rahmenmodelle aus dem aktuellen Blackbyrd-Solid und orientiert seine
 Befehle an der Simulation-Ribbon von Solid Edge.
 
-Stand: Version 0.2.0 (27.12.2026). Die Rechenfunktionen der Assembly-/
+Stand: Version 0.3.0 (27.12.2026). Die Rechenfunktionen der Assembly-/
 Kinematik-Plugins sind mit Offline-Tests abgesichert (`tests/test_math.py`),
 der Bagger wurde in Blackbyrd3D von Hand getestet; das FEM-Plugin wurde an
-`solarkinematik 06` in der installierten GUI geprüft.
+`solarkinematik 06` und an den drei FEM-Beispielen (Simple Beam, Hole Beam,
+Tapered Beam) in der installierten GUI bzw. headless geprüft.
 
 **Getestet mit:** Assembly/Kinematik mit Blackbyrd3D 0.17.0 (Python 3.12.10,
 PySide6 / Qt 6.12.1, OpenCASCADE 7.9.3.1.1, Windows 11 AMD64); FEM-Plugin mit
@@ -36,8 +37,9 @@ behalten ihre jeweiligen Open-Source-Lizenzen.
 | `plugins/fem_deps.py` | setzt den Paketpfad für die FEM-Libs in der installierten App |
 | `plugins/fem_libs/` | vendored cp312-Wheels für die PyInstaller-App (Pynite, scipy, matplotlib, numpy, plistlib u. a.) |
 | `tests/test_math.py` | Offline-Tests des Assembly-/Kinematik-Rechenkerns |
-| `examples/` | Beispielmodelle (Baggerarm, Governor, Solarkinematik, Simple Beam) und Hinweise dazu |
+| `examples/` | Beispielmodelle (Baggerarm, Governor, Solarkinematik, Simple Beam, Hole Beam, Tapered Beam) und Hinweise dazu |
 | `docs/FEM.md` | FEM-Plugin: Befehle, Modell, Materialien, Grenzen, Kompatibilität |
+| `docs/FEM_TUTORIAL.md` | Schritt-für-Schritt-Tutorial mit Bildern (Simple Beam, Hole Beam, Tapered Beam) |
 | `docs/` | Architektur, SpaceMouse-Hook, Weiterarbeit mit KI |
 
 Dateien mit Unterstrich lädt Blackbyrd3D nicht als Plugin; sie sind
@@ -230,6 +232,7 @@ femergebnis     → Zusammenfassung und Dateipfade
 | `fembedingung` | Bedingungsart-Auswahl (Fixiert, Keine Translation, Gleitend, Zylindrisch, Benutzerdefiniert, Drehfixierung) |
 | `femfixiert`, `femkeinetranslation`, `femgleitend`, `femzylindrisch`, `fembenutzerdefiniert`, `femdrehfixierung` | die einzelnen Bedingungen |
 | `femnetz`, `femloesen`, `femergebnis` | Stabelemente, Berechnung, Ergebnis |
+| `femvisual` (`femform`, `femkurve`, `femshow`) | verformtes, nach Spannung farbiges Ergebnisnetz (12 Bänder) + Farblegende in Blackbyrd; Originalteil optional ausblenden |
 
 Das Modell ist ein **3D-Stab-/Rahmenideal** (Pynite `FEModel3D`, linear-elastisch).
 Die Geometrie kommt aus dem aktuellen Solid: PCA-Achsen, Außenmaße `b × h`,
@@ -249,12 +252,30 @@ Gespeichert wird am Teil im `user_text`: `fem.study` (JSON-Einstellungen),
 1000 × 100 × 20 mm mit gespeicherter FEM-Studie (Stahl S235, 20 Stabelemente,
 Fixiert an Anfang i, −1000 N lokal Y am Ende j). `femergebnis` zeigt:
 
-- Durchbiegung **23.809524 mm**, Moment **1000 N·m**, Biegespannung
+- Durchbiegung **23,81 mm**, Moment **1000 N·m**, Biegespannung
   **150.000 MPa**, Ausnutzung **0.638 → ok** gegen fy = 235 MPa.
 
 Diese Werte stimmen mit der geschlossenen Balkenformel (`P·L³/(3·E·I)`,
 `M/(b·h²/6)`) auf etwa `1e-12` relativ überein; der Beweis ist als
 `build_simple_beam.py` und in `Simple_Beam_Anleitung.md` dokumentiert.
+
+`femvisual` erzeugt dazu in Blackbyrd das deformierte, nach Spannung gefärbte
+Ergebnisnetz mit Farblegende; Beispiel-Ausgabe:
+`examples/FEM_SimpleBeam/Simple_Beam_fem_visual.byrd` und
+`Simple_Beam_fem_visual.png` (0 → 150 MPa, rot am festen Ende, blau/purple am
+freien Ende).
+
+Weitere FEM-Beispiele mit Visualisierung:
+
+| Beispiel | Dateien | Ergebnis (gespeichert) |
+|---|---|---|
+| Simple Beam | `examples/FEM_SimpleBeam/` | 23,81 mm, 1000 N·m, 150 MPa, 0.638 → ok (analytischer Fehler ~1.487e-12) |
+| Hole Beam | `examples/FEM_HoleBeam/` | 1000 × 100 × 20 mm, zwei R25-Endlöcher, L = 800 mm; Druckkraft −0.02 MPa + Schwerkraft; 7,99 mm, 699.167 N·m, 104.875 MPa, 0.446 → ok |
+| Tapered Beam | `examples/FEM_TaperedBeam/` | verjüngter Balken 1200 mm, 120 → 60 mm Breite, 25 mm dick, Stahl S355; Kraft −800 N + Moment −300000 N·mm + Schwerkraft; 25,68 mm, 1135.289 N·m, 121.097 MPa, 0.341 → ok |
+| Solarkinematik | `examples/Solarkinematik/` | Kinematik + FEM an `solarkinematik 06`; 18,95 mm, 920 N·m, 141.065 MPa, 0.600 → ok |
+
+Ein Schritt-für-Schritt-Tutorial mit Bildern für Simple Beam, Hole Beam und
+Tapered Beam liegt in `docs/FEM_TUTORIAL.md`.
 
 ## Grenzen und Hinweise
 

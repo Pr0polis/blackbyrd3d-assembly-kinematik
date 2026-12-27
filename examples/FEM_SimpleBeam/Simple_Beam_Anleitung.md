@@ -14,6 +14,9 @@ Dateien in diesem Ordner:
 - `Simple_Beam_fem.md` – automatischer deutscher FEM-Bericht
 - `Simple_Beam_fem.json` – vollständiges Ergebnis (Arrays, Spannungen, Reaktionen)
 - `Simple_Beam_fem.png` – Durchbiegungs-/Momentdiagramm (Beweis-Bild)
+- `Simple_Beam_fem_visual.byrd` – Blackbyrd-Datei mit dem `femvisual`-Ergebnisnetz
+  (12 Farbbänder, Farblegende, Originalteil ausgeblendet)
+- `Simple_Beam_fem_visual.png` – Blackbyrd-Screenshot dieser Ergebnisansicht
 - `build_simple_beam.py` – erzeugt das Beispiel und prüft es gegen die
   geschlossene Balkenformel
 
@@ -21,7 +24,7 @@ Dateien in diesem Ordner:
 
 | Punkt | Inhalt |
 |---|---|
-| Modell | Einfacher Kastenbalken **1000 × 100 × 20 mm**, Volumen 2.000.000 mm³, keine Löcher |
+| Modell | Einfacher Kastenbalken **1000 × 100 × 20 mm**, Volumen 2.000,00 mm³, keine Löcher |
 | Werkstoff | Stahl S235: E = 210000 MPa, fy = 235 MPa, Dichte 7850 kg/m³ |
 | Bedingung | **Fixiert** an Anfang i (alle 6 DOFs) |
 | Last | **−1000 N** lokal Y (quer zur Platte) am Ende j |
@@ -30,7 +33,7 @@ Dateien in diesem Ordner:
 
 **FEM-Ergebnis (Plugin):**
 
-- max. Durchbiegung quer Y: **23.809524 mm**
+- max. Durchbiegung quer Y: **23,81 mm**
 - max. |Moment| Mz: **1000.000000 N·m** (1.000.000 N·mm)
 - max. Biegespannung: **150.000000 MPa**
 - Ausnutzung gegen fy = 235 MPa: **0.638298 → ok**
@@ -42,7 +45,7 @@ L = 1000 mm, b = 100 mm, h = 20 mm
 Iz = b*h^3/12 = 100*20^3/12 = 66666.667 mm^4
 Iy = h*b^3/12 = 20*100^3/12 = 1666666.667 mm^4
 
-delta = P*L^3/(3*E*Iz) = 1000*1000^3/(3*210000*66666.667) = 23.809524 mm
+delta = P*L^3/(3*E*Iz) = 1000*1000^3/(3*210000*66666.667) = 23,81 mm
 M     = P*L            = 1000*1000 = 1000000 N·mm = 1000 N·m
 sigma = M/(b*h^2/6)    = 1000000/(100*20^2/6) = 150.000000 MPa
 util  = sigma/fy       = 150/235 = 0.638298
@@ -50,7 +53,7 @@ util  = sigma/fy       = 150/235 = 0.638298
 
 | Größe | FEM (Plugin) | Analytik | Relativer Fehler |
 |---|---|---|---|
-| Durchbiegung | 23.809524 mm | 23.809524 mm | ~1e-12 |
+| Durchbiegung | 23,81 mm | 23,81 mm | ~1e-12 |
 | Moment | 1000.000000 N·m | 1000.000000 N·m | ~1e-12 |
 | Biegespannung | 150.000000 MPa | 150.000000 MPa | ~1e-12 |
 | Ausnutzung | 0.638298 | 0.638298 | ~1e-12 |
@@ -73,6 +76,31 @@ Das ist der Beweis, dass die FEM-Berechnung (Geometrieanalyse + Pynite-Lösung
 
 Die Bedingung/Last sind im `.byrd` bereits gespeichert; `femclear` entfernt sie,
 `femneu` legt eine neue Studie an.
+
+## Ergebnisbild in Blackbyrd
+
+![FEM-Ergebnisbild in Blackbyrd](Simple_Beam_fem_visual.png)
+
+`Simple_Beam_fem_visual.byrd` öffnen (oder in `Simple_Beam.byrd` nach
+`femloesen` eingeben):
+
+```text
+femvisual     → Überhöhung (Enter = 20), Original ausblenden (Enter = Ja)
+zoomextents   → Ergebnisnetz und Farblegende ins Blickfeld holen
+```
+
+Erzeugt werden auf der Ebene `FEM Ergebnis`:
+
+- **12 Farbbänder** eines triangulierten, deformierten Balkennetzes von
+  blau/purple (0 MPa, freies Ende) bis rot (150 MPa, festes Ende),
+- eine Farblegende mit 12 Farbfeldern, Zahlen in MPa und Titel
+  `FEM – Simple Beam – Spannung [MPa] – verformt ×20`,
+- das Originalteil `Simple Beam` wird ausgeblendet (Undo stellt es zurück).
+
+Die Skala ist die konservative Normalspannung (Axial- + Biegeanteile) aus dem
+gespeicherten Ergebnis. Die Verformung wird mit dem Faktor 20 überhöht; echte
+Verformung wäre 23,81 mm. `femvisual` ersetzt alte Objekte auf der Ebene
+`FEM Ergebnis`, das FEM-Ergebnis selbst bleibt unverändert.
 
 ## Prüfskript
 

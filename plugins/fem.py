@@ -626,8 +626,57 @@ def blackbyrd3d_plugin(ctx):
             c.echo(fem.format_result_summary(result))
             c.echo(f"Dateien: JSON={files.get('json')} | "
                    f"MD={files.get('markdown')} | PNG={files.get('png')}")
+            c.echo("Ergebnisbild in Blackbyrd: femvisual (verformtes, farbiges Netz).")
         except Exception as exc:
             c.echo(f"FEM-Berechnung fehlgeschlagen: {exc}")
+        yield from ()
+
+    @ctx.command("femvisual", aliases=("femform", "femkurve", "femshow"),
+                  label="FEM Ergebnis anzeigen")
+    def cmd_femvisual(c):
+        """Verformtes, nach Spannung farbiges Ergebnisnetz erzeugen.
+
+        Erzeugt ähnlich einer Solid Edge-Ergebnisansicht ein überhöhtes,
+        deformiertes Balkennetz (12 Farbbänder von blau/purple = niedrig bis
+        rot = hoch) auf der neuen Ebene 'FEM Ergebnis', dazu eine Farblegende
+        mit Zahlen in MPa. Das Originalteil kann dabei ausgeblendet werden.
+        Die Skala entspricht der konservativen Normalspannung (Axial- +
+        Biegeanteile) aus dem gespeicherten FEM-Bericht.
+        """
+        objs = yield from _pick_part(c, "FEM-Teil mit Ergebnis wählen (ein Solid)")
+        if not objs:
+            c.echo("Kein Solid gewählt.")
+            return
+        obj = objs[0]
+        result = fem.load_result(obj)
+        if not result:
+            c.echo(f"{obj.name}: noch kein Ergebnis – zuerst femloesen.")
+            return
+        try:
+            scale = yield from _number(
+                c, "Verformungsüberhöhung (1 = echt, z.B. 20)", 20.0,
+                positive=True)
+            choice = yield from _option(
+                c, "Originalteil ausblenden?",
+                ["Ja (Original ausblenden)", "Nein (Original bleibt sichtbar)"],
+                default="Ja (Original ausblenden)")
+            hide = not str(choice or "").strip().lower().startswith("nein")
+        except ValueError as exc:
+            c.echo(str(exc))
+            return
+        try:
+            info = fem.visualize_result(c.scene, obj, result, scale=scale,
+                                        hide_original=hide)
+            fem.set_json(c.scene, obj.id, "fem.visual", info)
+            c.echo(f"{obj.name}: FEM-Ergebnisbild erzeugt – "
+                   f"{info['objects']} Objekte auf Ebene '{info['layer']}', "
+                   f"12 Farbbänder, Überhöhung ×{scale:g}, "
+                   f"max. Spannung {info['max_stress_mpa']:.2f} MPa.")
+            if info.get("original_hidden"):
+                c.echo("Originalteil ausgeblendet (wie Solid Edge-Ergebnisansicht; "
+                       "Undo oder Sichtbarkeit stellt es zurück).")
+        except Exception as exc:
+            c.echo(f"FEM-Ergebnisbild fehlgeschlagen: {exc}")
         yield from ()
 
     @ctx.command("femergebnis", aliases=("femreport", "femergebnisse", "femresult"),
@@ -650,6 +699,7 @@ def blackbyrd3d_plugin(ctx):
         if files:
             c.echo(f"Dateien: JSON={files.get('json')} | "
                    f"MD={files.get('markdown')} | PNG={files.get('png')}")
+        c.echo("Ergebnisbild in Blackbyrd: femvisual (verformtes, farbiges Netz).")
         yield from ()
 
     @ctx.command("feminfo", aliases=("femstatus",),
@@ -744,6 +794,7 @@ def blackbyrd3d_plugin(ctx):
             ("FEM – Vernetzung", "femnetz"),
             ("FEM – Berechnen", "femloesen"),
             ("FEM – Ergebnisse", "femergebnis"),
+            ("FEM – Ergebnisbild", "femvisual"),
             ("FEM – Info", "feminfo"),
         ]:
             ctx.add_menu_action(label, _run(command_name))

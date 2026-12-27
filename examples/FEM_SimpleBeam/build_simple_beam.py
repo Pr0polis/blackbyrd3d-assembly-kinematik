@@ -110,10 +110,10 @@ def main() -> int:
     )
 
     print("Simple Beam FEM proof")
-    print(f"  L x b x h = {geom['length']:.2f} x {geom['width']:.2f} x "
-          f"{geom['thickness']:.2f} mm")
+    print(f"  L x b x h = {fem.fmt_mm(geom['length'])} x {fem.fmt_mm(geom['width'])} x "
+          f"{fem.fmt_mm(geom['thickness'])} mm")
     print(f"  A = {geom['section']['A']:.2f} mm^2, Iz = {Iz:.2f}, Iy = {Iy:.2f} mm^4")
-    print(f"  FEM  delta = {d:.6f} mm   | analytical = {delta_exact:.6f} mm")
+    print(f"  FEM  delta = {fem.fmt_mm(d)} mm   | analytical = {fem.fmt_mm(delta_exact)} mm")
     print(f"  FEM  M     = {m:.6f} N*m  | analytical = {moment_exact_nmm / 1000.0:.6f} N*m")
     print(f"  FEM  sigma = {sigma:.6f} MPa | analytical = {sigma_exact:.6f} MPa")
     print(f"  FEM  util  = {util:.6f}     | analytical = {util_exact:.6f}")

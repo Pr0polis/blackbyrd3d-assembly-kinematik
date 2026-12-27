@@ -1,12 +1,12 @@
 # FEM-Berechnung – Simple Beam
 
-Stand: 2026-12-27T10:32:05  
+Stand: 2026-12-27T20:22:28  
 Rechenkern: PyniteFEA 3.4 (MIT, 3D frame)  
 
 ## Modell / Geometrie
 
-- Spannweite zwischen den Enden: **1000.00 mm**
-- Querschnitt (Außenmaße): **100.00 × 20.00 mm**
+- Spannweite zwischen den Enden: **1000,00 mm**
+- Querschnitt (Außenmaße): **100,00 × 20,00 mm**
 - Volumen: 2000000.00 mm³
 - Effektive Querschnittsfläche aus Volumen/L: 2000.00 mm² (Außenfläche 2000.00 mm², Verhältnis 1.000)
 - Erkannte Löcher: 0
@@ -24,9 +24,9 @@ Rechenkern: PyniteFEA 3.4 (MIT, 3D frame)
 
 ## Ergebnisse
 
-- max. Durchbiegung quer zur Platte (Y): **23.810 mm**
-- max. Durchbiegung in der Ebene (Z): **0.000 mm**
-- max. Längsverschiebung (X): 0.0000 mm
+- max. Durchbiegung quer zur Platte (Y): **23,81 mm**
+- max. Durchbiegung in der Ebene (Z): **0,00 mm**
+- max. Längsverschiebung (X): 0,00 mm
 - max. |Moment| um die Breitenachse (Mz, Biegung quer): **1000.000 N·m** (1000000 N·mm)
 - max. |Moment| um die Dickenachse (My, Biegung in Ebene): 0.000 N·m
 - max. Querkraft Fy: 1000.00 N; Fz: 0.00 N

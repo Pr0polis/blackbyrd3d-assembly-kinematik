@@ -5,12 +5,12 @@ Rechenkern: PyniteFEA 3.4 (MIT, 3D frame)
 
 ## Modell / Geometrie
 
-- Spannweite zwischen den Enden: **920.00 mm**
-- Querschnitt (Außenmaße): **100.00 × 20.00 mm**
+- Spannweite zwischen den Enden: **920,00 mm**
+- Querschnitt (Außenmaße): **100,00 × 20,00 mm**
 - Volumen: 1800000.00 mm³
 - Effektive Querschnittsfläche aus Volumen/L: 1956.52 mm² (Außenfläche 2000.02 mm², Verhältnis 0.978)
 - Erkannte Löcher: 4
-- Endpunkte aus Lochmitte: [[57.86399465644459, 558.8873584198133, 830.9126530983226], [-697.9108850268607, 509.20937036523185, 308.67091908761836]]
+- Endpunkte aus Lochmitte: [[57,86, 558,89, 830,91], [-697,91, 509,21, 308,67]]
 - Werkstoff: Stahl S235 (E=210000 MPa, nu=0.30, fy=235 MPa, Dichte=7850 kg/m^3)
 - Vernetzung: 20 Stabelemente
 
@@ -24,9 +24,9 @@ Rechenkern: PyniteFEA 3.4 (MIT, 3D frame)
 
 ## Ergebnisse
 
-- max. Durchbiegung quer zur Platte (Y): **18.952 mm**
-- max. Durchbiegung in der Ebene (Z): **0.000 mm**
-- max. Längsverschiebung (X): 0.0000 mm
+- max. Durchbiegung quer zur Platte (Y): **18,95 mm**
+- max. Durchbiegung in der Ebene (Z): **0,00 mm**
+- max. Längsverschiebung (X): 0,00 mm
 - max. |Moment| um die Breitenachse (Mz, Biegung quer): **920.000 N·m** (920000 N·mm)
 - max. |Moment| um die Dickenachse (My, Biegung in Ebene): 0.000 N·m
 - max. Querkraft Fy: 1000.00 N; Fz: 0.00 N

@@ -4,6 +4,8 @@ __pycache__/
 .vscode/
 .idea/
 *.zip
+*.par
+*.ssd
 # Modelldateien nur bewusst hinzufuegen (Groesse, Herkunft, Lizenz)
 *.byrd
 !examples/*.byrd

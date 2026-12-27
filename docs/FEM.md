@@ -9,10 +9,15 @@ Schwerkraft, Bedingungen, Vernetzung, Berechnen, Ergebnisse).
 der Rechenkern **PyniteFEA 3.4.0** ist MIT-lizenziert. Blackbyrd3D selbst ist
 MIT-lizenziert.
 
-**Stand:** Version 0.2.0 (27.12.2026), getestet mit Blackbyrd3D 0.23.0
+**Dokumentationsregel:** Alle Längen in **mm** werden in Berichten und
+Dokumentation mit **2 Nachkommastellen und Komma** angezeigt (z. B.
+`23,81 mm`); die Berechnung selbst und die JSON-Arrays bleiben vollpräzise.
+
+**Stand:** Version 0.3.0 (27.12.2026), getestet mit Blackbyrd3D 0.23.0
 (PyInstaller-Ausgabe, Python 3.12, Windows 11 AMD64) und Solid Edge 2025 als
 Menüvorlage. Beispiel: `solarkinematik 06` aus einem offenen
-`solarkinematik_kinematik_komplett.byrd`.
+`solarkinematik_kinematik_komplett.byrd`. Tutorial mit Bildern:
+`docs/FEM_TUTORIAL.md`.
 
 ---
 
@@ -187,6 +192,7 @@ Bedingungen werden je Knoten durch Vereinigung (OR) kombiniert.
 | `femnetz` | `femmesh` | Anzahl Stabelemente (Standard 20; Pynite zerlegt den physischen Träger an Zwischenknoten) |
 | `femloesen` | `femrechnen`, `femcalc`, `femrun`, `femanalyse` | Pynite-Lösung rechnen, Berichte schreiben, Ergebnis speichern |
 | `femergebnis` | `femreport`, `femergebnisse`, `femresult` | gespeichertes Ergebnis anzeigen (read-only) |
+| `femvisual` | `femform`, `femkurve`, `femshow` | verformtes, nach Spannung farbiges Ergebnisnetz + Farblegende in Blackbyrd erzeugen |
 
 ---
 
@@ -200,7 +206,7 @@ Ergebnis am Teil `solarkinematik 06`; siehe
 Ein noch einfacheres Beispiel mit analytischem Beweis liegt in
 `examples/FEM_SimpleBeam/` (`Simple_Beam.byrd`, `Simple_Beam_Anleitung.md`,
 `build_simple_beam.py`): Kastenbalken 1000 × 100 × 20 mm, Stahl S235,
-−1000 N lokal Y am Ende j, Fixiert an i; FEM-Durchbiegung 23.809524 mm,
+−1000 N lokal Y am Ende j, Fixiert an i; FEM-Durchbiegung 23,81 mm,
 Moment 1000 N·m, Spannung 150 MPa und Ausnutzung 0.638298 stimmen mit der
 geschlossenen Balkenformel auf ~1.487e-12 relativ überein.
 
@@ -217,15 +223,15 @@ femergebnis     → Zusammenfassung anzeigen
 
 Erkannte Geometrie des Beispiels (aktuelle Lage):
 
-- Spannweite **920.00 mm** (Lochmitte zu Lochmitte)
-- Querschnitt **100.00 × 20.00 mm**
+- Spannweite **920,00 mm** (Lochmitte zu Lochmitte)
+- Querschnitt **100,00 × 20,00 mm**
 - Volumen **1.800.000 mm³**, Oberfläche **234.849,56 mm²**
 - 4 Löcher R25 erkannt; die beiden äußersten Endlöcher sind die Stab-Endpunkte
 - Effektive Fläche **1956.52 mm²** (Verhältnis 0.978 zur Außenfläche)
 
 Ergebnis bei 1000 N quer zur Platte (Stahl S235, 20 Stabelemente):
 
-- max. Durchbiegung quer (Y): **18.952 mm**
+- max. Durchbiegung quer (Y): **18,95 mm**
 - max. |Moment| Mz: **920.000 N·m** (920.000 N·mm)
 - max. Biegespannung: **141.065 MPa**
 - Ausnutzung gegen `fy = 235 MPa`: **0.600 → ok**
@@ -253,6 +259,31 @@ Dateien unter `~/Documents/FEM_blackbyrd`:
 - `<Teil>_fem.md` – deutscher Bericht mit Modell-, Last-, Bedingungs- und
   Ergebnisabschnitt
 - `<Teil>_fem.png` – Durchbiegungs- und Momentdiagramm (Matplotlib, Agg)
+
+### Ergebnisbild in Blackbyrd (`femvisual`)
+
+`femvisual` (Aliase `femform`, `femkurve`, `femshow`) erzeugt wie eine
+Ergebnisansicht ein **überhöhtes, deformiertes Balkennetz** mit
+**12 Farbbändern** von blau/purple (niedrig) bis rot (hoch) auf der neuen
+Ebene **`FEM Ergebnis`**:
+
+- Die Überhöhung ist eine Zahl (Standard 20; 1 = echte Verformung).
+- Die Skala ist die konservative Normalspannung (Axial- + Biegeanteile) aus
+  dem gespeicherten Ergebnis, in MPa.
+- Dazu entstehen eine Farblegende aus 12 Farbfeldern, Zahlen-Labels und ein
+  Titel; das Originalteil kann auf Wunsch ausgeblendet werden
+  (Standard: Ja, wie in einer Ergebnisansicht). `Undo` stellt es zurück.
+- Das Ergebnisnetz wird aus den gespeicherten Arrays aufgebaut: ein
+  triangulierter Balken mit Rechteckquerschnitt, an den Ergebnispunkten
+  unterteilt; die Farbe folgt der Spannung pro Segment. Die Knoten liegen
+  lokal in `beam_i + (x + scale·dx)·X + (scale·dy)·Y + (scale·dz)·Z`.
+- `femvisual` ersetzt alte Objekte auf der Ebene `FEM Ergebnis`; das
+  gespeicherte Ergebnis bleibt unverändert. Die Visualisierung ist im
+  `user_text` als `fem.visual` vermerkt.
+
+Beispiel: `examples/FEM_SimpleBeam/Simple_Beam_fem_visual.byrd` und
+`Simple_Beam_fem_visual.png` zeigen den deformierten 1000-mm-Balken mit
+0 → 150 MPa (rot am festen Ende, blau/purple am freien Ende).
 
 ---
 
@@ -299,4 +330,40 @@ rad**.
 | `plugins/fem_deps.py` | Paketpfad für die PyInstaller-App |
 | `plugins/fem_libs/` | vendored cp312-Wheels + `plistlib.py` |
 | `docs/FEM.md` | diese Dokumentation |
+| `docs/FEM_TUTORIAL.md` | Schritt-für-Schritt-Tutorial mit Bildern (Simple Beam, Hole Beam, Tapered Beam) |
+| `examples/FEM_SimpleBeam/` | analytischer Beweis-Balken (1000 × 100 × 20 mm, 23,81 mm, 150 MPa) |
+| `examples/FEM_HoleBeam/` | Loch-Balken (zwei R25-Endlöcher, L = 800 mm, Druckkraft + Schwerkraft) |
+| `examples/FEM_TaperedBeam/` | verjüngter Balken (120 → 60 mm, 25 mm dick, Kraft + Moment + Schwerkraft) |
+| `examples/Solarkinematik/` | Kinematik + FEM an `solarkinematik 06` |
 | `tools/install.ps1` | Kopiert Plugins inkl. `fem_libs` in den Blackbyrd-Plugin-Ordner |
+
+---
+
+## 10. Prompt zum Weiterarbeiten (spätere Sitzung)
+
+```text
+Fortfahren am Blackbyrd3D-FEM-Plugin (Stand 2026-12-27, Git 523d6a9 + Folge-Commits).
+
+Projekt: https://github.com/Pr0polis/blackbyrd3d-assembly-kinematik
+Lokaler Klon: C:\Users\Nutzer\Documents\blackbyrd3d-assembly-kinematik
+Plugin-Dateien: C:\Users\Nutzer\.blackbyrd3d\plugins\ (fem.py, _femcore.py, fem_deps.py, fem_libs\)
+
+Fertig: FEM-Plugin (PyniteFEA, MIT), Geometrieanalyse mit Loch-Erkennung,
+Lasten/Bedingungen, femloesen, femvisual (verformtes, farbiges Netz mit
+Farblegende), Beispiele Simple Beam, Hole Beam, Tapered Beam, Solarkinematik,
+Tutorial docs/FEM_TUTORIAL.md.
+
+Bekannte Grenzen: 3D-Stab-/Rahmenideal; Loch-Kerbwirkung, Kontakt und
+Nichtlinearitäten fehlen. fem_libs ist für Python 3.12 (PyInstaller-App) gepackt;
+plistlib.py liegt bei.
+
+Wenn du fortsetzt:
+1. git pull im Klon, lokale Plugins mit dem Klon abgleichen.
+2. femvisual weiter ausbauen: echte Element-/Kerbspanungen, Auswahl der
+   Skala (Durchbiegung, Moment, Axial), Export als Bild, optionales Zurücksetzen
+   der Original-Sichtbarkeit.
+3. Neue FEM-Beispiele oder Tests ergänzen und in der Live-GUI prüfen.
+4. README/CHANGELOG/docs/FEM.md/docs/FEM_TUTORIAL.md nachziehen und auf GitHub
+   pushen. Keine Solid-Edge-Dateien oder -Snapshots ins Repository aufnehmen.
+```
+

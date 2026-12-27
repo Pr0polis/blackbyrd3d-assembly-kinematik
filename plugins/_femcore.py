@@ -204,6 +204,24 @@ def _material_dict(name: str, E: float, nu: float, fy: float | None,
     }
 
 
+def fmt_mm(value) -> str:
+    """Format a length value in mm for documentation: 2 decimals, comma."""
+    try:
+        return f"{float(value):.2f}".replace(".", ",")
+    except Exception:
+        return str(value)
+
+
+def fmt_points(points) -> str:
+    """Format a list of coordinates (mm) for documentation: 2 decimals, comma."""
+    try:
+        return "[" + ", ".join(
+            "[" + ", ".join(fmt_mm(c) for c in p) + "]"
+            for p in points) + "]"
+    except Exception:
+        return str(points)
+
+
 def material_text(material: dict) -> str:
     fy = material.get("fy")
     fy_text = "keine Streckgrenze" if fy is None else f"fy={fy:.0f} MPa"
@@ -876,13 +894,13 @@ def format_markdown_report(result: dict) -> str:
         "",
         "## Modell / Geometrie",
         "",
-        f"- Spannweite zwischen den Enden: **{geom.get('length', 0):.2f} mm**",
-        f"- Querschnitt (Außenmaße): **{geom.get('width', 0):.2f} × {geom.get('thickness', 0):.2f} mm**",
+        f"- Spannweite zwischen den Enden: **{fmt_mm(geom.get('length', 0))} mm**",
+        f"- Querschnitt (Außenmaße): **{fmt_mm(geom.get('width', 0))} × {fmt_mm(geom.get('thickness', 0))} mm**",
         f"- Volumen: {geom.get('volume', 0):.2f} mm³",
         f"- Effektive Querschnittsfläche aus Volumen/L: {geom.get('effective_area', 0):.2f} mm² "
         f"(Außenfläche {geom.get('gross_area', 0):.2f} mm², Verhältnis {geom.get('area_ratio', 0):.3f})",
         f"- Erkannte Löcher: {geom.get('hole_count', 0)}",
-        f"- Endpunkte aus Lochmitte: {geom.get('pivot_holes', [])}",
+        f"- Endpunkte aus Lochmitte: {fmt_points(geom.get('pivot_holes', []))}",
         f"- Werkstoff: {material_text(mat)}",
         f"- Vernetzung: {result.get('mesh', {}).get('n', 0)} Stabelemente",
         "",
@@ -908,9 +926,9 @@ def format_markdown_report(result: dict) -> str:
         "",
         "## Ergebnisse",
         "",
-        f"- max. Durchbiegung quer zur Platte (Y): **{disp.get('max_abs_dy', 0):.3f} mm**",
-        f"- max. Durchbiegung in der Ebene (Z): **{disp.get('max_abs_dz', 0):.3f} mm**",
-        f"- max. Längsverschiebung (X): {disp.get('max_abs_dx', 0):.4f} mm",
+        f"- max. Durchbiegung quer zur Platte (Y): **{fmt_mm(disp.get('max_abs_dy', 0))} mm**",
+        f"- max. Durchbiegung in der Ebene (Z): **{fmt_mm(disp.get('max_abs_dz', 0))} mm**",
+        f"- max. Längsverschiebung (X): {fmt_mm(disp.get('max_abs_dx', 0))} mm",
         f"- max. |Moment| um die Breitenachse (Mz, Biegung quer): **{mom.get('max_abs_mz_nmm', 0) / 1000.0:.3f} N·m** "
         f"({mom.get('max_abs_mz_nmm', 0):.0f} N·mm)",
         f"- max. |Moment| um die Dickenachse (My, Biegung in Ebene): {mom.get('max_abs_my_nmm', 0) / 1000.0:.3f} N·m",
@@ -962,10 +980,10 @@ def format_markdown_report(result: dict) -> str:
 def format_geometry(geom: dict) -> str:
     lines = [
         f"FEM-Geometrie für '{geom.get('part', '?')}' (aktuelle Lage):",
-        f"  Spannweite: {geom.get('length', 0):.2f} mm"
+        f"  Spannweite: {fmt_mm(geom.get('length', 0))} mm"
         + (" (Lochmitte zu Lochmitte)" if geom.get("pivot_holes") else " (außen)"),
-        f"  Querschnitt (Außenmaße): b × h = {geom.get('width', 0):.2f} × "
-        f"{geom.get('thickness', 0):.2f} mm",
+        f"  Querschnitt (Außenmaße): b × h = {fmt_mm(geom.get('width', 0))} × "
+        f"{fmt_mm(geom.get('thickness', 0))} mm",
         f"  Volumen: {geom.get('volume', 0):.2f} mm³; Oberfläche: {geom.get('surface_area', 0):.2f} mm²",
         f"  Effektive Fläche (Volumen/L): {geom.get('effective_area', 0):.2f} mm²; "
         f"Außenfläche b*h: {geom.get('gross_area', 0):.2f} mm²; Verhältnis {geom.get('area_ratio', 0):.3f}",
@@ -1000,7 +1018,7 @@ def format_load(load: dict) -> str:
         return (f"Moment {load.get('value', 0):.2f} N·mm, lokal "
                 f"{load.get('axis', 'z').upper()}, Angriffspunkt {load.get('at', 'j')}")
     if kind == "disp":
-        return (f"Verschiebung {load.get('value', 0):.3f} mm, lokal "
+        return (f"Verschiebung {fmt_mm(load.get('value', 0))} mm, lokal "
                 f"{load.get('axis', 'y').upper()}, Ort {load.get('at', 'j')}")
     if kind == "bearing":
         return (f"Tragende Last {load.get('value', 0):.2f} N (Lagerlast am Loch, "
@@ -1056,13 +1074,13 @@ def format_result_summary(result: dict) -> str:
     files = result.get("files") or {}
     lines = [
         f"FEM-Ergebnis – {result.get('part', '?')} ({result.get('solved_at', '')})",
-        f"  Spannweite L={geom.get('length', 0):.2f} mm; Querschnitt b×h="
-        f"{geom.get('width', 0):.2f}×{geom.get('thickness', 0):.2f} mm; "
+        f"  Spannweite L={fmt_mm(geom.get('length', 0))} mm; Querschnitt b×h="
+        f"{fmt_mm(geom.get('width', 0))}×{fmt_mm(geom.get('thickness', 0))} mm; "
         f"A_eff={geom.get('effective_area', 0):.1f} mm² (Verhältnis {geom.get('area_ratio', 0):.3f})",
         f"  Werkstoff: {material_text(mat)}",
         f"  Vernetzung: {(result.get('mesh') or {}).get('n', 0)} Stabelemente",
-        f"  max. Durchbiegung: quer Y = {disp.get('max_abs_dy', 0):.3f} mm, "
-        f"in Ebene Z = {disp.get('max_abs_dz', 0):.3f} mm, längs X = {disp.get('max_abs_dx', 0):.4f} mm",
+        f"  max. Durchbiegung: quer Y = {fmt_mm(disp.get('max_abs_dy', 0))} mm, "
+        f"in Ebene Z = {fmt_mm(disp.get('max_abs_dz', 0))} mm, längs X = {fmt_mm(disp.get('max_abs_dx', 0))} mm",
         f"  max. |Moment|: Mz (um Breite) = {mom.get('max_abs_mz_nmm', 0) / 1000.0:.3f} N·m; "
         f"My (um Dicke) = {mom.get('max_abs_my_nmm', 0) / 1000.0:.3f} N·m",
         f"  max. Querkraft: Fy = {shear.get('max_abs_fy_n', 0):.2f} N; Fz = {shear.get('max_abs_fz_n', 0):.2f} N; "
@@ -1118,6 +1136,298 @@ def result_summary_dict(result: dict) -> dict:
 # --------------------------------------------------------------------------
 # Parsing helpers for command prompts
 # --------------------------------------------------------------------------
+
+# --------------------------------------------------------------------------
+# Result visualisation in Blackbyrd (deformed, coloured beam mesh + legend)
+# --------------------------------------------------------------------------
+
+# Low (blue/purple) to high (red), similar to a Solid Edge result legend.
+STRESS_BIN_COLORS = [
+    (0.32, 0.00, 0.65), (0.10, 0.00, 1.00), (0.00, 0.35, 1.00),
+    (0.00, 0.75, 1.00), (0.00, 1.00, 0.70), (0.00, 1.00, 0.15),
+    (0.30, 1.00, 0.00), (0.85, 1.00, 0.00), (1.00, 0.80, 0.00),
+    (1.00, 0.45, 0.00), (1.00, 0.15, 0.00), (0.65, 0.00, 0.00),
+]
+
+
+def stress_field_from_result(result: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Return (x [mm], conservative normal stress [MPa]) along the beam."""
+    r = result.get("results") or {}
+    geom = result.get("geometry") or {}
+    sec = geom.get("section") or {}
+    x = np.asarray((r.get("displacement") or {}).get("dy", {}).get("x", []),
+                   dtype=float)
+    mz = np.asarray((r.get("moment") or {}).get("Mz", {}).get("values", []),
+                    dtype=float)
+    my = np.asarray((r.get("moment") or {}).get("My", {}).get("values", []),
+                    dtype=float)
+    axial = np.asarray((r.get("axial") or {}).get("array", {}).get("values", []),
+                       dtype=float)
+    n = min(len(x), len(mz), len(my), len(axial))
+    if n == 0:
+        raise ValueError("Ergebnis enthaelt keine Spannungsarrays.")
+    x = x[:n]
+    sz = float(sec.get("Sz", 0.0))
+    sy = float(sec.get("Sy", 0.0))
+    area = float(sec.get("A", 0.0))
+    sigma_z = np.abs(mz[:n]) / sz if sz > 1e-12 else np.zeros(n)
+    sigma_y = np.abs(my[:n]) / sy if sy > 1e-12 else np.zeros(n)
+    sigma_ax = np.abs(axial[:n]) / area if area > 1e-12 else np.zeros(n)
+    # conservative normal stress: axial + both bending components
+    return x, sigma_z + sigma_y + sigma_ax
+
+
+def visualize_result(scene, obj, result: dict, scale: float = 20.0,
+                     hide_original: bool = True,
+                     layer_name: str = "FEM Ergebnis") -> dict:
+    """Create a deformed, stress-coloured beam mesh and a colour legend.
+
+    The mesh is built in the local beam frame from the solved result arrays:
+    a rectangular cross-section (width x thickness) along the beam length,
+    subdivided at every result sample. Each segment gets the colour of its
+    conservative normal stress (axial + bending components), in 12 bins from
+    blue (low) to red (high), with triangulated faces like a Solid Edge result
+    plot. A small colour bar and labels are placed beside the deformed beam.
+    The original part can be hidden so the result reads like a result view.
+    """
+    from blackbyrd3d.core.mesh import MeshShape
+
+    if not result or not result.get("geometry"):
+        raise ValueError("Kein FEM-Ergebnis gespeichert; zuerst femloesen.")
+    geom = result["geometry"]
+    r = result.get("results") or {}
+    disp = r.get("displacement") or {}
+    dy_arr = np.asarray((disp.get("dy") or {}).get("values", []), dtype=float)
+    dx_arr = np.asarray((disp.get("dx") or {}).get("values", []), dtype=float)
+    dz_arr = np.asarray((disp.get("dz") or {}).get("values", []), dtype=float)
+    x_arr, sigma = stress_field_from_result(result)
+    n = min(len(x_arr), len(dy_arr), len(dx_arr), len(dz_arr), len(sigma))
+    if n < 2:
+        raise ValueError("Zu wenige Ergebnisarrays fuer das Ergebnisbild.")
+    x_arr = x_arr[:n]
+    dy_arr = dy_arr[:n]
+    dx_arr = dx_arr[:n]
+    dz_arr = dz_arr[:n]
+    sigma = sigma[:n]
+    scale = float(scale)
+    if abs(scale) < 1e-9:
+        scale = 1.0
+
+    beam_i = np.asarray(geom["beam_i"], dtype=float)
+    x_axis = np.asarray(geom["x_axis"], dtype=float)
+    y_axis = np.asarray(geom["y_axis"], dtype=float)
+    z_axis = np.asarray(geom["z_axis"], dtype=float)
+    b = float(geom.get("width", 0.0))
+    h = float(geom.get("thickness", 0.0))
+    if b <= 0.0 or h <= 0.0:
+        raise ValueError("Querschnittsmaße fehlen im Ergebnis.")
+
+    # Local cross-section corners (y = thickness, z = width), in a winding
+    # that gives outward normals for the closed beam mesh below.
+    y_h = h / 2.0
+    z_h = b / 2.0
+    corners_yz = [
+        (-y_h, -z_h),  # c0: y-, z-
+        (-y_h, +z_h),  # c1: y-, z+
+        (+y_h, +z_h),  # c2: y+, z+
+        (+y_h, -z_h),  # c3: y+, z-
+    ]
+
+    def slice_points(k: int) -> np.ndarray:
+        lx = float(x_arr[k]) + scale * float(dx_arr[k])
+        ly = scale * float(dy_arr[k])
+        lz = scale * float(dz_arr[k])
+        center = beam_i + lx * x_axis + ly * y_axis + lz * z_axis
+        return np.asarray([
+            center + y * y_axis + z * z_axis for y, z in corners_yz
+        ], dtype=float)
+
+    max_sigma = float(np.max(sigma))
+    denom = max_sigma if max_sigma > 1e-12 else 1.0
+    n_bins = len(STRESS_BIN_COLORS)
+
+    def bin_of(value: float) -> int:
+        return int(np.clip(np.floor(float(value) / denom * n_bins),
+                           0, n_bins - 1))
+
+    bin_vertices = [[] for _ in range(n_bins)]
+    bin_triangles = [[] for _ in range(n_bins)]
+    bin_counts = [0] * n_bins          # vertex count already in each bin
+    first_seg = None                   # (bin, base) of the first segment
+    last_seg = None                    # (bin, base) of the last segment
+
+    # Faces around the beam perimeter, as triangle pairs for each segment.
+    for k in range(n - 1):
+        s_mid = 0.5 * (float(sigma[k]) + float(sigma[k + 1]))
+        bi = bin_of(s_mid)
+        p0 = slice_points(k)
+        p1 = slice_points(k + 1)
+        # vertices 0..3 = slice k corners, 4..7 = slice k+1 corners
+        verts = np.vstack((p0, p1))
+        base = bin_counts[bi]
+        bin_counts[bi] += 8
+        bin_vertices[bi].append(verts)
+        if k == 0:
+            first_seg = (bi, base)
+        if k == n - 2:
+            last_seg = (bi, base)
+        # bottom (y-), top (y+), left (z-), right (z+)
+        tri = [
+            (0, 4, 5), (0, 5, 1),   # bottom
+            (2, 6, 7), (2, 7, 3),   # top
+            (3, 7, 4), (3, 4, 0),   # left
+            (1, 5, 6), (1, 6, 2),   # right
+        ]
+        bin_triangles[bi].extend((base + a, base + b, base + c)
+                                 for a, b, c in tri)
+
+    # End caps: start at slice 0 and end at slice n-1 (same colours as end
+    # segments); cap triangles reuse the segment's slice vertices.
+    if first_seg is not None:
+        bi0, base0 = first_seg
+        bin_triangles[bi0].extend([
+            (base0 + 0, base0 + 1, base0 + 2),
+            (base0 + 0, base0 + 2, base0 + 3),
+        ])
+    if last_seg is not None:
+        bi1, base1 = last_seg
+        # slice 1 of the last segment: indices base1 + 4..7
+        bin_triangles[bi1].extend([
+            (base1 + 5, base1 + 4, base1 + 7),
+            (base1 + 5, base1 + 7, base1 + 6),
+        ])
+
+    # Materialise meshes per colour bin (empty bins skipped).
+    all_world = []
+    meshes = []
+    for i in range(n_bins):
+        if not bin_vertices[i]:
+            continue
+        verts = np.vstack(bin_vertices[i])
+        tris = np.asarray(bin_triangles[i], dtype=np.int64)
+        if len(tris) == 0:
+            continue
+        mesh = MeshShape(verts, tris, faceted=True)
+        all_world.append(verts)
+        meshes.append((i, mesh, verts, tris))
+
+    if not all_world:
+        raise ValueError("Kein Ergebnisnetz erzeugt.")
+    world = np.vstack(all_world)
+    bbox_min = world.min(axis=0)
+    bbox_max = world.max(axis=0)
+
+    layers = scene.layers
+    layer = layers.find_by_name(layer_name)
+    if layer is None:
+        layer = layers.create(layer_name, color=(0.85, 0.85, 0.85))
+    layer_id = layer.id
+    # clear old result objects on this layer so repeated femvisual refreshes
+    old_ids = [o.id for o in scene.all() if o.layer_id == layer_id]
+    if old_ids:
+        scene.remove_many(old_ids)
+    try:
+        layers.set_visible(layer_id, True)
+    except Exception:
+        pass
+
+    created = []
+    with scene.batched():
+        for bin_idx, mesh, verts, tris in meshes:
+            name = f"{obj.name} FEM Spannung {bin_idx + 1:02d}"
+            try:
+                ob = scene.add(mesh, name=name, layer_id=layer_id,
+                               color=tuple(STRESS_BIN_COLORS[bin_idx]))
+                created.append(ob)
+            except Exception:
+                pass
+
+        # Colour legend beside the deformed beam (in the world XY plane at
+        # the beam's z level, so it reads in the current viewport).
+        max_dim = float(np.max(bbox_max - bbox_min))
+        unit = max(5.0, 0.03 * max_dim)
+        box_w = 2.0 * unit
+        bin_h = unit
+        box_thick = max(1.0, 0.15 * unit)
+        bar_x = float(bbox_max[0]) + 2.0 * unit
+        bar_y = float(bbox_min[1])
+        bar_z = float(bbox_min[2])
+        for i in range(n_bins):
+            box = g.make_box((bar_x, bar_y + i * bin_h, bar_z),
+                             box_w, bin_h * 0.95, box_thick)
+            try:
+                ob = scene.add(box, name=f"{obj.name} FEM Farbe {i + 1:02d}",
+                               layer_id=layer_id,
+                               color=tuple(STRESS_BIN_COLORS[i]))
+                created.append(ob)
+            except Exception:
+                pass
+
+        # Labels and title (best effort; font creation may be unavailable).
+        try:
+            from blackbyrd3d.core.text_object import TextShape
+        except Exception:
+            TextShape = None
+        label_color = (0.95, 0.95, 0.95)
+        label_h = max(3.0, 0.45 * unit)
+        title_h = max(4.0, 0.65 * unit)
+        title = (f"FEM – {obj.name} – Spannung [MPa] – "
+                 f"verformt ×{scale:g}")
+        if TextShape is not None:
+            try:
+                title_shape = TextShape(
+                    title, title_h, font_family="sans",
+                    origin=(bar_x, bar_y + n_bins * bin_h + 2.0 * unit,
+                            bar_z))
+                ob = scene.add(title_shape,
+                               name=f"{obj.name} FEM Titel",
+                               layer_id=layer_id, color=label_color)
+                created.append(ob)
+            except Exception:
+                pass
+            for i in range(n_bins):
+                value = max_sigma * (i + 0.5) / n_bins
+                label = f"{value:.2f}"
+                try:
+                    label_shape = TextShape(
+                        label, label_h, font_family="sans",
+                        origin=(bar_x + box_w + 0.5 * unit,
+                                bar_y + i * bin_h + 0.2 * bin_h,
+                                bar_z))
+                    ob = scene.add(label_shape,
+                                   name=f"{obj.name} FEM Label {i + 1:02d}",
+                                   layer_id=layer_id, color=label_color)
+                    created.append(ob)
+                except Exception:
+                    pass
+            # maximum value line above the bar
+            try:
+                max_shape = TextShape(
+                    f"Max {max_sigma:.2f} MPa", label_h,
+                    font_family="sans",
+                    origin=(bar_x, bar_y - 1.8 * label_h, bar_z))
+                ob = scene.add(max_shape, name=f"{obj.name} FEM Max",
+                               layer_id=layer_id, color=label_color)
+                created.append(ob)
+            except Exception:
+                pass
+
+        if hide_original:
+            scene.update(obj.id, visible=False)
+        else:
+            scene.update(obj.id, visible=True)
+
+    return {
+        "layer": layer_name,
+        "scale": scale,
+        "bins": n_bins,
+        "max_stress_mpa": max_sigma,
+        "objects": len(created),
+        "bbox": [[float(v) for v in bbox_min],
+                 [float(v) for v in bbox_max]],
+        "original_hidden": bool(hide_original),
+    }
+
 
 def parse_dofs(text: str) -> list[str]:
     tokens = [t for t in re.split(r"[\s,;]+", str(text or "").strip()) if t]

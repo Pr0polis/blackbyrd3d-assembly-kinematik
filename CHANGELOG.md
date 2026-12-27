@@ -22,7 +22,7 @@ FEM-Plugin (PyniteFEA 3.4.0, MIT) ergänzt.
   JSON/Markdown/PNG unter `~/Documents/FEM_blackbyrd`.
 - Live-Test in Blackbyrd3D 0.23.0 (PyInstaller, Python 3.12) an
   `solarkinematik 06`: 920 mm Lochmitte-Spannweite, 100 × 20 mm Querschnitt,
-  18.952 mm Durchbiegung, 920.000 N·m Moment, 141.065 MPa Biegespannung,
+  18,95 mm Durchbiegung, 920.000 N·m Moment, 141.065 MPa Biegespannung,
   Ausnutzung 0.600 gegen fy = 235 MPa.
 - Dokumentation `docs/FEM.md`, Installationsskript kopiert `fem_libs` mit.
 - Beispiel `examples/Solarkinematik/` hinzugefügt: `solarkinematik_kinematik_fem.byrd`
@@ -32,8 +32,24 @@ FEM-Plugin (PyniteFEA 3.4.0, MIT) ergänzt.
 - Einfaches FEM-Beweisbeispiel `examples/FEM_SimpleBeam/` hinzugefügt:
   `Simple_Beam.byrd` (1000 × 100 × 20 mm, Stahl S235, −1000 N quer, Fixiert an
   i), Berichte, Diagramm und `build_simple_beam.py`; analytischer Vergleich
-  ergibt relativen Fehler ~1.487e-12 (Durchbiegung 23.809524 mm, Moment 1000 N·m,
+  ergibt relativen Fehler ~1.487e-12 (Durchbiegung 23,81 mm, Moment 1000 N·m,
   Spannung 150 MPa, Ausnutzung 0.638298).
+- `femvisual` (Aliase `femform`, `femkurve`, `femshow`): erzeugt ein
+  überhöhtes, deformiertes Balkennetz mit 12 Farbbändern (blau/purple bis rot),
+  Farblegende, Zahlen-Labels und Titel auf der Ebene `FEM Ergebnis`; Originalteil
+  optional ausblenden. Beispiel `Simple_Beam_fem_visual.byrd/.png` zeigt den
+  Simple Beam von 0 bis 150 MPa (rot am festen Ende).
+- Zwei weitere FEM-Beispiele mit Visualisierung: `examples/FEM_HoleBeam/`
+  (1000 × 100 × 20 mm mit zwei R25-Endlöchern, L = 800 mm Lochmitte zu
+  Lochmitte, Druckkraft −0.02 MPa + Schwerkraft; 7,99 mm, 699.167 N·m,
+  104.875 MPa, Ausnutzung 0.446) und `examples/FEM_TaperedBeam/` (verjüngter
+  Balken 1200 mm, 120 → 60 mm Breite, 25 mm dick, Stahl S355, Kraft −800 N +
+  Moment −300000 N·mm + Schwerkraft; 25,68 mm, 1135.289 N·m, 121.097 MPa,
+  Ausnutzung 0.341). Beide mit `*_fem_visual.byrd`, Screenshot, Berichten,
+  Diagramm und `build_*.py`.
+- Tutorial `docs/FEM_TUTORIAL.md` mit Bildern und Schritt-für-Schritt-Befehlen
+  für Simple Beam, Hole Beam und Tapered Beam; Fortsetzungs-Prompt in
+  `docs/FEM.md` und `docs/WEITERARBEITEN.md`.
 
 ## 0.1.0 (15.12.2026)
 

@@ -24,6 +24,25 @@ Faustregel für den Kontext: Bei Arbeit an Grenzen, Solver oder Antrieben genüg
 `_asmmath.py`, `kinematik.py`, `tests/test_math.py` und die Dokumente. Bei Arbeit
 am Verbauen genügen `assembly.py` und `_asmcore.py`.
 
+## FEM-Plugin: Prompt zum Weiterarbeiten
+
+```text
+Fortfahren am Blackbyrd3D-FEM-Plugin (Stand 2026-12-27).
+
+Projekt: https://github.com/Pr0polis/blackbyrd3d-assembly-kinematik
+Lokaler Klon: C:\Users\Nutzer\Documents\blackbyrd3d-assembly-kinematik
+Plugin: C:\Users\Nutzer\.blackbyrd3d\plugins\fem.py, _femcore.py, fem_deps.py,
+fem_libs\. Tutorial: docs/FEM_TUTORIAL.md; Dokumentation: docs/FEM.md.
+
+Fertig: PyniteFEA-FEM (MIT), Geometrieanalyse mit Loch-Erkennung, Lasten und
+Bedingungen, femloesen, femvisual (verformtes, farbiges Netz mit Farblegende),
+Beispiele Simple Beam, Hole Beam, Tapered Beam, Solarkinematik.
+
+Wenn du fortsetzt: git pull, lokale Plugins abgleichen; femvisual um Skalen/
+Export/echte Kerbspannungen erweitern, Tests und Beispiele in der Live-GUI
+prüfen, Dokumentation nachziehen und auf GitHub pushen.
+```
+
 ## 2. Startprompt (kopieren)
 
 ```
