@@ -25,6 +25,15 @@ FEM-Plugin (PyniteFEA 3.4.0, MIT) ergänzt.
   18.952 mm Durchbiegung, 920.000 N·m Moment, 141.065 MPa Biegespannung,
   Ausnutzung 0.600 gegen fy = 235 MPa.
 - Dokumentation `docs/FEM.md`, Installationsskript kopiert `fem_libs` mit.
+- Beispiel `examples/Solarkinematik/` hinzugefügt: `solarkinematik_kinematik_fem.byrd`
+  (Kinematik + gespeicherte FEM-Studie/Ergebnis an `solarkinematik 06`),
+  `solarkinematik.step`, Screenshot und FEM-Berichte; Anleitung in
+  `Solarkinematik_Anleitung.md`.
+- Einfaches FEM-Beweisbeispiel `examples/FEM_SimpleBeam/` hinzugefügt:
+  `Simple_Beam.byrd` (1000 × 100 × 20 mm, Stahl S235, −1000 N quer, Fixiert an
+  i), Berichte, Diagramm und `build_simple_beam.py`; analytischer Vergleich
+  ergibt relativen Fehler ~1.487e-12 (Durchbiegung 23.809524 mm, Moment 1000 N·m,
+  Spannung 150 MPa, Ausnutzung 0.638298).
 
 ## 0.1.0 (15.12.2026)
 

@@ -36,7 +36,7 @@ behalten ihre jeweiligen Open-Source-Lizenzen.
 | `plugins/fem_deps.py` | setzt den Paketpfad für die FEM-Libs in der installierten App |
 | `plugins/fem_libs/` | vendored cp312-Wheels für die PyInstaller-App (Pynite, scipy, matplotlib, numpy, plistlib u. a.) |
 | `tests/test_math.py` | Offline-Tests des Assembly-/Kinematik-Rechenkerns |
-| `examples/` | Beispielmodell (Baggerarm, Governor) und Hinweise dazu |
+| `examples/` | Beispielmodelle (Baggerarm, Governor, Solarkinematik, Simple Beam) und Hinweise dazu |
 | `docs/FEM.md` | FEM-Plugin: Befehle, Modell, Materialien, Grenzen, Kompatibilität |
 | `docs/` | Architektur, SpaceMouse-Hook, Weiterarbeit mit KI |
 
@@ -242,6 +242,19 @@ stehen in `docs/FEM.md`.
 Gespeichert wird am Teil im `user_text`: `fem.study` (JSON-Einstellungen),
 `fem.result` (JSON-Ergebnis) und `fem.report` (Markdown-Pfad). Berichte:
 `~/Documents/FEM_blackbyrd/<Teil>_fem.json`, `.md` und `.png`.
+
+### Einfaches FEM-Beispiel: Simple Beam
+
+`examples/FEM_SimpleBeam/Simple_Beam.byrd` ist ein einzelner Kastenbalken
+1000 × 100 × 20 mm mit gespeicherter FEM-Studie (Stahl S235, 20 Stabelemente,
+Fixiert an Anfang i, −1000 N lokal Y am Ende j). `femergebnis` zeigt:
+
+- Durchbiegung **23.809524 mm**, Moment **1000 N·m**, Biegespannung
+  **150.000 MPa**, Ausnutzung **0.638 → ok** gegen fy = 235 MPa.
+
+Diese Werte stimmen mit der geschlossenen Balkenformel (`P·L³/(3·E·I)`,
+`M/(b·h²/6)`) auf etwa `1e-12` relativ überein; der Beweis ist als
+`build_simple_beam.py` und in `Simple_Beam_Anleitung.md` dokumentiert.
 
 ## Grenzen und Hinweise
 

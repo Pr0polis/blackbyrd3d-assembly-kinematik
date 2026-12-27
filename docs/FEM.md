@@ -192,6 +192,18 @@ Bedingungen werden je Knoten durch Vereinigung (OR) kombiniert.
 
 ## 5. Schnellbeispiel: `solarkinematik 06`
 
+Das Beispielmodell liegt fertig in `examples/Solarkinematik/`
+(`solarkinematik_kinematik_fem.byrd`), inklusive gespeicherter FEM-Studie und
+Ergebnis am Teil `solarkinematik 06`; siehe
+`examples/Solarkinematik/Solarkinematik_Anleitung.md`.
+
+Ein noch einfacheres Beispiel mit analytischem Beweis liegt in
+`examples/FEM_SimpleBeam/` (`Simple_Beam.byrd`, `Simple_Beam_Anleitung.md`,
+`build_simple_beam.py`): Kastenbalken 1000 × 100 × 20 mm, Stahl S235,
+−1000 N lokal Y am Ende j, Fixiert an i; FEM-Durchbiegung 23.809524 mm,
+Moment 1000 N·m, Spannung 150 MPa und Ausnutzung 0.638298 stimmen mit der
+geschlossenen Balkenformel auf ~1.487e-12 relativ überein.
+
 Ausgewähltes Teil in einem geöffneten Dokument, dann:
 
 ```text
