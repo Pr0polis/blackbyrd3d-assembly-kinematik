@@ -1,5 +1,31 @@
 # Änderungen
 
+## 0.2.0 (27.12.2026)
+
+FEM-Plugin (PyniteFEA 3.4.0, MIT) ergänzt.
+
+- Neue Plugin-Dateien `plugins/fem.py`, `plugins/_femcore.py`,
+  `plugins/fem_deps.py` und `plugins/fem_libs/` (cp312-Wheels für die
+  PyInstaller-App: PyniteFEA, scipy, matplotlib, numpy, prettytable, plistlib u. a.).
+- Befehle nach dem Vorbild der Solid Edge Simulation-Ribbon: `femneu`,
+  `femstoff`, `femdef`, `femlast`/`femkraft`/`femdruckkraft`/`femmoment`/
+  `femverschiebung`/`femtraglast`/`femschwerkraft`, `fembedingung`/
+  `femfixiert`/`femkeinetranslation`/`femgleitend`/`femzylindrisch`/
+  `fembenutzerdefiniert`/`femdrehfixierung`, `femnetz`, `femloesen`,
+  `femergebnis`, `feminfo`, `femliste`, `femclear`; Plugins-Menüeinträge.
+- Geometrieanalyse aus dem aktuellen Blackbyrd-Solid: PCA-Achsen, Außenmaße,
+  Effektivfläche aus Volumen/L, Endlöcher als Stab-Endpunkte (Lochmitte zu
+  Lochmitte).
+- 3D-Stab-/Rahmenmodell mit 20 Stabelementen (einstellbar), Materialpresets
+  (Stahl S235/S355, Aluminium 6061-T6/6060, Beton C20/25, Benutzerdefiniert),
+  Lasten und Bedingungen; Ergebnisse als `fem.result` im user_text und als
+  JSON/Markdown/PNG unter `~/Documents/FEM_blackbyrd`.
+- Live-Test in Blackbyrd3D 0.23.0 (PyInstaller, Python 3.12) an
+  `solarkinematik 06`: 920 mm Lochmitte-Spannweite, 100 × 20 mm Querschnitt,
+  18.952 mm Durchbiegung, 920.000 N·m Moment, 141.065 MPa Biegespannung,
+  Ausnutzung 0.600 gegen fy = 235 MPa.
+- Dokumentation `docs/FEM.md`, Installationsskript kopiert `fem_libs` mit.
+
 ## 0.1.0 (15.12.2026)
 
 Erster dokumentierter Stand.

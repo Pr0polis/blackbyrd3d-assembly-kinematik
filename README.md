@@ -1,19 +1,26 @@
-# Blackbyrd3D: Assembly und Kinematik (Plugins)
+# Blackbyrd3D: Assembly, Kinematik und FEM (Plugins)
 
-Constraints zum Verbauen von Teilen und Kinematik (Skelett, Antriebe,
-SpaceMouse-Mitnahme, Min/Max-Grenzen) für Blackbyrd3D. Der Baggerarm ist nur
-ein Testbeispiel; alles ist für beliebige kinematische Baugruppen gedacht.
+Constraints zum Verbauen von Teilen, Kinematik (Skelett, Antriebe,
+SpaceMouse-Mitnahme, Min/Max-Grenzen) und offene FEM-Berechnung für
+Blackbyrd3D. Der Baggerarm ist nur ein Testbeispiel; alles ist für beliebige
+kinematische Baugruppen gedacht. Das FEM-Plugin (PyniteFEA, MIT) rechnet
+3D-Stab-/Rahmenmodelle aus dem aktuellen Blackbyrd-Solid und orientiert seine
+Befehle an der Simulation-Ribbon von Solid Edge.
 
-Stand: Version 0.1.0 (15.12.2026). Die Rechenfunktionen sind mit Offline-Tests
-abgesichert (`tests/test_math.py`), der Bagger wurde in Blackbyrd3D von Hand
-getestet.
+Stand: Version 0.2.0 (27.12.2026). Die Rechenfunktionen der Assembly-/
+Kinematik-Plugins sind mit Offline-Tests abgesichert (`tests/test_math.py`),
+der Bagger wurde in Blackbyrd3D von Hand getestet; das FEM-Plugin wurde an
+`solarkinematik 06` in der installierten GUI geprüft.
 
-**Getestet mit:** Blackbyrd3D 0.17.0, Python 3.12.10, PySide6 / Qt 6.12.1,
-OpenCASCADE 7.9.3.1.1, Windows 11 (AMD64).
+**Getestet mit:** Assembly/Kinematik mit Blackbyrd3D 0.17.0 (Python 3.12.10,
+PySide6 / Qt 6.12.1, OpenCASCADE 7.9.3.1.1, Windows 11 AMD64); FEM-Plugin mit
+Blackbyrd3D 0.23.0 (PyInstaller-Ausgabe, Python 3.12, Windows 11 AMD64).
 
 **Lizenz:** MIT (wie Blackbyrd3D selbst), siehe `LICENSE`. Das Bagger-Modell
 (`examples/`) ist ein selbst erstelltes Solid-Edge-Schulungsmodell und steht
-ebenfalls unter der MIT-Lizenz.
+ebenfalls unter der MIT-Lizenz. Die in `plugins/fem_libs/` gepackten
+FEM-Abhängigkeiten (PyniteFEA, scipy, matplotlib, numpy, prettytable usw.)
+behalten ihre jeweiligen Open-Source-Lizenzen.
 
 ## Inhalt
 
@@ -24,8 +31,13 @@ ebenfalls unter der MIT-Lizenz.
 | `plugins/_asmcore.py` | Gemeinsame Hilfen mit Szenenbezug: Laden der Constraints, Ebenen, Halten und Bewegen, Auswahl, gemeinsamer Zustand |
 | `plugins/assembly.py` | Plugin **assembly**: Teile verbauen (Constraints setzen, lösen, Fits) |
 | `plugins/kinematik.py` | Plugin **kinematik**: Skelett, Antriebe, Mitnahme, Grenzen, Reset |
-| `tests/test_math.py` | Offline-Tests des Rechenkerns |
-| `examples/` | Beispielmodell (Baggerarm) und Hinweise dazu |
+| `plugins/_femcore.py` | FEM-Rechenkern: Geometrieanalyse, Materialien, Pynite-Lösung, Berichte |
+| `plugins/fem.py` | Plugin **fem**: FEM-Befehle und Plugins-Menü (Solid-Edge-Vorbild) |
+| `plugins/fem_deps.py` | setzt den Paketpfad für die FEM-Libs in der installierten App |
+| `plugins/fem_libs/` | vendored cp312-Wheels für die PyInstaller-App (Pynite, scipy, matplotlib, numpy, plistlib u. a.) |
+| `tests/test_math.py` | Offline-Tests des Assembly-/Kinematik-Rechenkerns |
+| `examples/` | Beispielmodell (Baggerarm, Governor) und Hinweise dazu |
+| `docs/FEM.md` | FEM-Plugin: Befehle, Modell, Materialien, Grenzen, Kompatibilität |
 | `docs/` | Architektur, SpaceMouse-Hook, Weiterarbeit mit KI |
 
 Dateien mit Unterstrich lädt Blackbyrd3D nicht als Plugin; sie sind
@@ -35,13 +47,15 @@ Bibliotheken, die beide Plugins importieren.
 
 1. Alte `assembly.py` (Einzeldatei) und eine eventuelle `asmprobe.py` aus
    `C:\Users\<Name>\.blackbyrd3d\plugins` entfernen.
-2. Alle vier Dateien aus `plugins/` in diesen Ordner kopieren (oder
-   `tools/install.ps1` ausführen).
+2. Alle Plugin-Dateien aus `plugins/` in diesen Ordner kopieren (oder
+   `tools/install.ps1` ausführen). Das Skript kopiert auch den Ordner
+   `plugins/fem_libs` für die FEM-Abhängigkeiten.
 3. Blackbyrd3D komplett neu starten.
-4. Kontrolle: Im Log steht `Plugins: assembly, kinematik`.
+4. Kontrolle: Im Log steht `Plugins: assembly, kinematik, fem, fem_deps`.
 
-Fehlt eine der beiden Bibliotheken, laden beide Plugins nicht, und Befehle wie
-`asmskel` sind unbekannt.
+Fehlt eine der Assembly-Bibliotheken, laden beide Assembly-Plugins nicht und
+Befehle wie `asmskel` sind unbekannt. Fehlt `fem_libs`, meldet `femloesen` eine
+fehlende Abhängigkeit (siehe `docs/FEM.md`).
 
 ## Schnellstart am Beispiel Bagger
 
@@ -188,6 +202,46 @@ Bewegungen mit Maus oder Gumball sind nicht Teil des Resets (dafür gibt es Undo
 
 Alles liegt in der `.byrd`-Datei, geht durch Undo und Speichern mit und stört
 nichts, wenn die Plugins fehlen.
+
+## FEM-Plugin (PyniteFEA, MIT)
+
+Die Befehle folgen der **Simulation-Ribbon von Solid Edge** (Solid Edge ist
+proprietär und nur das Bedienungsvorbild; der Rechenkern PyniteFEA ist MIT).
+Ein Solid auswählen und dann:
+
+```text
+femneu          → Werkstoff wählen (z. B. Stahl S235)
+femdef          → Stab-Geometrie anzeigen (Lochmitte zu Lochmitte, wenn Endlöcher erkannt werden)
+femfixiert      → Festes Ende (Anfang i / Ende j / beide)
+femkraft        → Punktkraft lokal X/Y/Z (z. B. -1000 N quer zur Platte)
+femnetz         → Anzahl Stabelemente (Standard 20)
+femloesen       → rechnen; Berichte unter ~/Documents/FEM_blackbyrd
+femergebnis     → Zusammenfassung und Dateipfade
+```
+
+### Die FEM-Befehle
+
+| Befehl | Aufgabe |
+|---|---|
+| `femneu`, `femstoff` | neue Studie anlegen / Werkstoff ändern |
+| `femdef`, `feminfo`, `femliste`, `femclear` | Geometrie anzeigen, Einstellungen/Ergebnis anzeigen, FEM-Objekte auflisten, Daten löschen |
+| `femlast` | Lastart-Auswahl (Kraft, Druckkraft, Moment, Verschiebung, Tragende Last, Schwerkraft) |
+| `femkraft`, `femdruckkraft`, `femmoment`, `femverschiebung`, `femtraglast`, `femschwerkraft` | die einzelnen Lastbefehle |
+| `fembedingung` | Bedingungsart-Auswahl (Fixiert, Keine Translation, Gleitend, Zylindrisch, Benutzerdefiniert, Drehfixierung) |
+| `femfixiert`, `femkeinetranslation`, `femgleitend`, `femzylindrisch`, `fembenutzerdefiniert`, `femdrehfixierung` | die einzelnen Bedingungen |
+| `femnetz`, `femloesen`, `femergebnis` | Stabelemente, Berechnung, Ergebnis |
+
+Das Modell ist ein **3D-Stab-/Rahmenideal** (Pynite `FEModel3D`, linear-elastisch).
+Die Geometrie kommt aus dem aktuellen Solid: PCA-Achsen, Außenmaße `b × h`,
+effektive Fläche aus `Volumen / L`; liegen die äußersten Endlöcher an den
+Teilenden, werden ihre Lochmitten die Stab-Endpunkte. Einheiten: mm, N, MPa,
+N·mm, rad. Loch-Kerbwirkung, Kontakt, Plastizität und geometrische
+Nichtlinearitäten sind nicht enthalten. Details, Materialpresets und Grenzen
+stehen in `docs/FEM.md`.
+
+Gespeichert wird am Teil im `user_text`: `fem.study` (JSON-Einstellungen),
+`fem.result` (JSON-Ergebnis) und `fem.report` (Markdown-Pfad). Berichte:
+`~/Documents/FEM_blackbyrd/<Teil>_fem.json`, `.md` und `.png`.
 
 ## Grenzen und Hinweise
 
