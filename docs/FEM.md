@@ -342,7 +342,7 @@ rad**.
 ## 10. Prompt zum Weiterarbeiten (spätere Sitzung)
 
 ```text
-Fortfahren am Blackbyrd3D-FEM-Plugin (Stand 2026-12-27, Git 523d6a9 + Folge-Commits).
+Fortfahren am Blackbyrd3D-FEM-Plugin (Stand 2026-12-27, Git 410ca1f).
 
 Projekt: https://github.com/Pr0polis/blackbyrd3d-assembly-kinematik
 Lokaler Klon: C:\Users\Nutzer\Documents\blackbyrd3d-assembly-kinematik

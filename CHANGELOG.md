@@ -1,6 +1,6 @@
 # Änderungen
 
-## 0.2.0 (27.12.2026)
+## 0.3.0 (27.12.2026)
 
 FEM-Plugin (PyniteFEA 3.4.0, MIT) ergänzt.
 
